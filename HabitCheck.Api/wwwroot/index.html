@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Habits | HabitCheck</title>
+  <style>
+    :root { font: 1rem/1.5 system-ui, sans-serif; color: #20342f; background: #f4f7f5; }
+    main { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
+    form, article { background: white; padding: 1.25rem; border: 1px solid #becdc6; border-radius: .6rem; }
+    article { margin: 1rem 0; overflow-wrap: anywhere; }
+    h2 { margin-top: 0; }
+    input, button { box-sizing: border-box; padding: .6rem; font: inherit; }
+    input { width: 100%; margin: .4rem 0 .8rem; }
+    button { color: white; background: #165944; border: 0; border-radius: .3rem; cursor: pointer; }
+  </style>
+  <script src="habits.js" defer></script>
+</head>
+<body>
+  <main>
+    <p>HabitCheck / Local demo</p>
+    <h1>My Habits</h1>
+    <p>Add a habit, view its recorded dates, or check in for today using your local calendar date.</p>
+    <form id="access" autocomplete="off">
+      <label for="token">Short-lived demo token</label>
+      <input id="token" type="password" required autocomplete="off" aria-describedby="hint">
+      <button type="submit">Show my habits</button>
+      <p id="hint">Use the token from your local PowerShell terminal. It is not saved by this page.</p>
+    </form>
+    <p role="status" id="status"></p>
+    <template id="new-habit">
+      <form>
+        <label for="habit-name">New habit name</label>
+        <input id="habit-name" type="text" required maxlength="100" pattern=".*\S.*"
+               title="Enter a habit name, not just spaces." placeholder="Walk after lunch">
+        <button type="submit">Add habit</button>
+      </form>
+    </template>
+    <section id="habits" aria-label="Habit histories"></section>
+  </main>
+</body>
+</html>

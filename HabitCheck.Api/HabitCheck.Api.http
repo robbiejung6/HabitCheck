@@ -1,0 +1,36 @@
+@HabitCheck.Api_HostAddress = http://localhost:5199
+
+GET {{HabitCheck.Api_HostAddress}}/api/habits
+Authorization: Bearer {{$processEnv HABITCHECK_TOKEN}}
+Accept: application/json
+
+###
+
+# Create a habit (1-100 characters; blanks are rejected).
+# Follow the Location header in the response to retrieve the new habit.
+POST {{HabitCheck.Api_HostAddress}}/api/habits
+Authorization: Bearer {{$processEnv HABITCHECK_TOKEN}}
+Content-Type: application/json
+
+{"name":"Walk after lunch"}
+
+###
+
+# Expect 400 Bad Request. Repeat the GET above to confirm the list is unchanged.
+POST {{HabitCheck.Api_HostAddress}}/api/habits
+Authorization: Bearer {{$processEnv HABITCHECK_TOKEN}}
+Content-Type: application/json
+
+{"name":"   "}
+
+### Record a daily check-in; send again to see 409 Conflict.
+POST {{HabitCheck.Api_HostAddress}}/api/habits/1/check-ins
+Authorization: Bearer {{$processEnv HABITCHECK_TOKEN}}
+Content-Type: application/json
+
+{"date":"2026-12-04"}
+
+### View only this habit's recorded check-ins, oldest first.
+GET {{HabitCheck.Api_HostAddress}}/api/habits/1/check-ins
+Authorization: Bearer {{$processEnv HABITCHECK_TOKEN}}
+Accept: application/json
