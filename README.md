@@ -1,0 +1,56 @@
+# HabitCheck
+
+HabitCheck is a small web app for answering two questions: **Did I do this habit today? On which days did I do it?** Create a habit, check in when you complete it, and see the dates you recorded. A missing date means *not recorded*, not *failed*.
+
+## What to show in a demo
+
+1. Open **My Habits** as **Demo A**. In the in-memory demo, **Read for 20 minutes** already has a check-in for January 5, 2026.
+2. Add **Walk after lunch**. Its empty history shows that creating a habit does not mark it complete.
+3. Click **Check in today** twice. The habit shows one entry for the browser's local calendar date, not two.
+4. Load the page with a **Demo B** token. Demo A's habits disappear: the API checks ownership, even if a caller knows another habit's ID.
+
+## Run it locally
+
+Install the **.NET 10 SDK** and open a terminal in the project root. The default demo needs no Docker, database account, or connection string.
+
+**1. Copy a short-lived Demo A token.** Use the command for your terminal. It copies the token without printing it.
+
+**macOS Terminal**
+```bash
+dotnet user-jwts create --project ./HabitCheck.Api --name "Demo A" --audience habitcheck-local --valid-for 10m --output token | pbcopy
+```
+
+**Windows PowerShell**
+```powershell
+dotnet user-jwts create --project .\HabitCheck.Api --name "Demo A" --audience habitcheck-local --valid-for 10m --output token | Set-Clipboard
+```
+
+**2. Start the app.** This command works in either terminal:
+
+```text
+dotnet run --project HabitCheck.Api --launch-profile http -- --Storage=Memory
+```
+
+**3. Open [My Habits](http://localhost:5199/)**, paste the token into **Short-lived demo token**, and select **Show my habits**. To switch participants, run the token command in a second terminal with `"Demo B"` instead of `"Demo A"`. Press **Ctrl+C** in the server terminal to stop the demo. In memory mode, restarting restores the sample data.
+
+## How it works
+
+The browser page uses plain HTML and JavaScript. An **ASP.NET Core REST API** serves the page and handles habit creation, check-ins, and history. Each API request uses a bearer token to identify the participant.
+
+| Mode | Where records live | When to use it |
+| --- | --- | --- |
+| In memory (default) | Inside the running API; reset on restart | Presentations, experiments, and automated checks |
+| PostgreSQL | In a database, accessed through Entity Framework Core | Keeping history across restarts or sharing the same database across laptops |
+
+The API can also run in a **Linux Docker container**. Docker is optional; the [hosted database guide](./Hosted-Database.md) explains how to run the API against Neon. The [local database guide](./Local-Database.md) covers starting a separate PostgreSQL instance with Compose.
+
+**Demo scope:** the locally issued tokens are for learning and demonstrations, not production user accounts. Keep the demo on localhost. Never upload tokens, signing keys, or database credentials.
+
+## Verify it
+
+- **API:** Run `dotnet test HabitCheck.Api.Tests` to check habit creation, duplicate check-ins, and separation between users.
+- **Browser:** With Node.js 22+ and Microsoft Edge installed, run `npm --prefix HabitCheck.Browser.Tests ci` once, then `npm --prefix HabitCheck.Browser.Tests test`. The test adds a habit through the page, checks in twice, reloads, and switches users.
+
+Both checks start their own in-memory API. Neither touches saved PostgreSQL records.
+
+For the reasoning behind the demo, see the [business requirements](./Business-Requirements.md) and [user stories and acceptance criteria](./User-Stories.md).
