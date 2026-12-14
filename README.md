@@ -5,7 +5,7 @@
 ![Docker](https://img.shields.io/badge/Docker-1266AB)
 ![Playwright](https://img.shields.io/badge/Playwright-247A35)
 
-HabitCheck is a small web app for answering two questions: **Did I do this habit today? On which days did I do it?** Create a habit, check in when you complete it, and see the dates you recorded. A missing date means *not recorded*, not *failed*.
+HabitCheck is a full-stack habit tracking application built with ASP.NET Core, PostgreSQL, and Docker. It enables users to create habits, record daily check-ins, and review their completion history. The application features JWT authentication, user-level data isolation, and automated integration and end-to-end testing through GitHub Actions.
 
 | New habit | After selecting **Check in today** |
 | --- | --- |
