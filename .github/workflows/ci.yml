@@ -1,0 +1,33 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: API and browser tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and run API integration tests
+        run: dotnet test HabitCheck.Api.Tests --configuration Release
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Install browser test dependencies
+        run: npm ci --prefix HabitCheck.Browser.Tests
+
+      - name: Run Playwright tests in Microsoft Edge
+        run: npm --prefix HabitCheck.Browser.Tests test
