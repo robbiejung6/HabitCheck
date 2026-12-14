@@ -2,6 +2,10 @@
 
 HabitCheck is a small web app for answering two questions: **Did I do this habit today? On which days did I do it?** Create a habit, check in when you complete it, and see the dates you recorded. A missing date means *not recorded*, not *failed*.
 
+| New habit | After selecting **Check in today** |
+| --- | --- |
+| ![Walk after lunch with no check-ins yet](docs/screenshots/new-habit.png) | ![Walk after lunch with one check-in confirmed for December 8, 2026](docs/screenshots/checked-in.png) |
+
 ## What to show in a demo
 
 1. Open **My Habits** as **Demo A**. In the in-memory demo, **Read for 20 minutes** already has a check-in for January 5, 2026.
@@ -33,9 +37,27 @@ dotnet run --project HabitCheck.Api --launch-profile http -- --Storage=Memory
 
 **3. Open [My Habits](http://localhost:5199/)**, paste the token into **Short-lived demo token**, and select **Show my habits**. To switch participants, run the token command in a second terminal with `"Demo B"` instead of `"Demo A"`. Press **Ctrl+C** in the server terminal to stop the demo. In memory mode, restarting restores the sample data.
 
-## How it works
+## Architecture
 
-The browser page uses plain HTML and JavaScript. An **ASP.NET Core REST API** serves the page and handles habit creation, check-ins, and history. Each API request uses a bearer token to identify the participant.
+```mermaid
+flowchart TD
+    browser["My Habits (HTML and JavaScript)"]
+    subgraph app["ASP.NET Core on .NET 10 (local or Docker)"]
+        auth["JWT validation and HabitOwner policy"]
+        api["HabitsController"]
+        store{"IHabitStore"}
+        memory["In-memory store"]
+        ef["PostgresHabitStore via EF Core"]
+    end
+    browser -->|REST requests with bearer token| auth
+    auth -->|Authenticated user| api
+    api -->|Habits and check-ins by owner| store
+    store -->|Memory| memory
+    store -->|Postgres| ef
+    ef -->|TLS| db[("PostgreSQL (hosted demo: Neon)")]
+```
+
+ASP.NET Core serves the browser page and the REST API. For each API request, the controller gets the owner ID from the validated token's `sub` claim, not from the request body. At startup, the `Storage` setting selects one of two implementations:
 
 | Mode | Where records live | When to use it |
 | --- | --- | --- |
@@ -47,6 +69,8 @@ The API can also run in a **Linux Docker container**. Docker is optional; the [h
 **Demo scope:** the locally issued tokens are for learning and demonstrations, not production user accounts. Keep the demo on localhost. Never upload tokens, signing keys, or database credentials.
 
 ## Verify it
+
+On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) builds the API and runs the integration and browser tests on Windows. To run the same checks locally:
 
 - **API:** Run `dotnet test HabitCheck.Api.Tests` to check habit creation, duplicate check-ins, and separation between users.
 - **Browser:** With Node.js 22+ and Microsoft Edge installed, run `npm --prefix HabitCheck.Browser.Tests ci` once, then `npm --prefix HabitCheck.Browser.Tests test`. The test adds a habit through the page, checks in twice, reloads, and switches users.
