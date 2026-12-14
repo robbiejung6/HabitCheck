@@ -1,4 +1,9 @@
 # HabitCheck
+[![CI](https://github.com/robbiejung6/HabitCheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/robbiejung6/HabitCheck/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1)
+![Docker](https://img.shields.io/badge/Docker-1266AB)
+![Playwright](https://img.shields.io/badge/Playwright-247A35)
 
 HabitCheck is a small web app for answering two questions: **Did I do this habit today? On which days did I do it?** Create a habit, check in when you complete it, and see the dates you recorded. A missing date means *not recorded*, not *failed*.
 
