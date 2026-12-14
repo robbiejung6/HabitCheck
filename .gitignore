@@ -1,0 +1,28 @@
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+TestResults/
+
+# Node.js and Playwright
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+
+# Local editor settings
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local configuration and certificates
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.pfx
+*.p12
+*.key
+
+# Personal development notes
+/Resume-HabitCheck.md
